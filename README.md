@@ -43,6 +43,81 @@ Google_Auth_loginSystem/
 └── README.md
 ```
 
+## showing how Google login works with backend, MongoDB, and pending approval logic
+```
+Frontend (React)
+┌─────────────────────────────┐
+│ User clicks "Login with Google" │
+└───────────────┬─────────────┘
+                │
+                ▼
+Google OAuth (GSI)
+┌──────────────────────────────────────────────┐
+│ Google verifies user, returns credential JWT │
+│ Payload includes: email, name, picture, sub │
+└───────────────┬────────────────────────────┘
+                │
+                ▼
+Backend (Node.js / Express)
+┌──────────────────────────────┐
+│ POST /api/auth/google        │
+│ Receives credential          │
+│ Verifies JWT with Google API │
+└───────────────┬─────────────┘
+                │
+                ▼
+MongoDB User Check
+┌────────────────────────────────────────────┐
+│ User.findOne({ email })                     │
+│                                            │
+│ If exists:                                 │
+│   → return existing user                   │
+│ Else:                                      │
+│   → Create new user with:                  │
+│       name, email, googleId, profileImage │
+│       status = "pending"                  │
+│       role = "user"                        │
+└───────────────┬────────────────────────────┘
+                │
+                ▼
+Backend Response
+┌────────────────────────────────────────────┐
+│ Generate JWT (token)                        │
+│ Return JSON:                                │
+│ { token: <jwt>, user: <MongoDB user doc> } │
+└───────────────┬────────────────────────────┘
+                │
+                ▼
+Frontend (React)
+┌────────────────────────────────────────────┐
+│ Receive token + user object                 │
+│ Save to state / localStorage                │
+│ user.status = "pending" → show WaitingApproval page │
+└────────────────────────────────────────────┘
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 ---
