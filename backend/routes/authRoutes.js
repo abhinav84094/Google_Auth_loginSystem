@@ -1,7 +1,11 @@
-const express = require('express');
-const Router = express.Router();
-const { googleAuth } = require('../controllers/authController');
+// File: routes/auth.js
+const express = require("express");
+const router = express.Router();
+const { googleAuth } = require("../controllers/authController");
 
-Router.post("/google", googleAuth);
+// @route   POST /api/auth/google
+// @desc    Handle Google OAuth login
+// @access  Public
+router.post("/google", googleAuth);
 
-module.exports = Router;
+module.exports = router;

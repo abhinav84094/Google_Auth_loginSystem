@@ -15,7 +15,8 @@ const userSchema = new mongoose.Schema(
 
     googleId: {
       type: String,
-      required: true
+      required: true,
+      sparse: true
     },
 
     profileImage: {
@@ -23,20 +24,20 @@ const userSchema = new mongoose.Schema(
       default: ""
     },
 
-    // 📱 Phone number for admin approval
+    // Phone number for admin approval
     phone: {
       type: String,
       default: ""
     },
 
-    // 👤 Role defines WHAT user can do
+    // Role defines WHAT user can do
     role: {
       type: String,
       enum: ["admin", "editor", "user"],
       default: "user"
     },
 
-    // ⛔ Status defines IF user can access CMS
+    //  Status defines IF user can access CMS
     status: {
       type: String,
       enum: ["pending", "approved", "rejected"],

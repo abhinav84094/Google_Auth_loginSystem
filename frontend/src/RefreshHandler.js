@@ -1,26 +1,29 @@
 import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-function RefrshHandler({ setIsAuthenticated }) {
+function RefreshHandler({ setIsAuthenticated, setUser, setToken }) {
     const location = useLocation();
     const navigate = useNavigate();
 
     useEffect(() => {
-        const data = localStorage.getItem('user-info');
-        const token = JSON.parse(data)?.token;
-        if (token) {
+        const storedToken = localStorage.getItem('token');
+        const storedUser = localStorage.getItem('user');
+
+        if (storedToken && storedUser) {
             setIsAuthenticated(true);
-            if (location.pathname === '/' ||
-                location.pathname === '/login'
-            ) {
-                navigate('/dashboard', { replace: false });
+            setToken(storedToken);
+            setUser(JSON.parse(storedUser));
+
+            if (location.pathname === '/' || location.pathname === '/login') {
+                const user = JSON.parse(storedUser);
+                if (user.status === 'pending') navigate('/waiting-approval', { replace: true });
+                else if (user.role === 'admin') navigate('/admin', { replace: true });
+                else navigate('/dashboard', { replace: true });
             }
         }
-    }, [location, navigate, setIsAuthenticated])
+    }, [location, navigate, setIsAuthenticated, setUser, setToken]);
 
-    return (
-        null
-    )
+    return null;
 }
 
-export default RefrshHandler
+export default RefreshHandler;

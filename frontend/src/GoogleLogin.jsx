@@ -1,40 +1,47 @@
+import React from "react";
 import { GoogleLogin } from "@react-oauth/google";
-import { googleAuth } from "./api";
+import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
-const GoogleLoginComponent = () => {
+const GoogleLoginComponent = ({ setUser, setToken, setIsAuthenticated }) => {
   const navigate = useNavigate();
 
-  const responseGoogle = async (res) => {
+  const responseGoogle = async (response) => {
     try {
-      
-      const result = await googleAuth({
-        credential: res.credential,
-      });
-
-      const { token, user } = result.data;
-
-      localStorage.setItem(
-        "user-info",
-        JSON.stringify({
-          email: user.email,
-          name: user.name,
-          image: user.image,
-          token,
-        })
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/auth/google`,
+        { credential: response.credential }
       );
 
-      navigate("/dashboard");
+      const user = res.data.user;
+      setUser(user);
+      setToken(res.data.token);
+      setIsAuthenticated(true);
+
+      localStorage.setItem("token", res.data.token);
+      localStorage.setItem("user", JSON.stringify(user));
+
+      // Immediate redirect based on status/role
+      if (!user.phone) navigate("/waiting-approval");
+      else if (user.status === "pending") navigate("/waiting-approval");
+      else if (user.status === "rejected") navigate("/login");
+      else if (user.role === "admin") navigate("/admin");
+      else navigate("/dashboard");
+
     } catch (err) {
-      console.log("Error while Google Login...", err);
+      console.error("Error while Google Login...", err);
+      alert(err.response?.data?.message || "Login failed");
     }
   };
 
   return (
-    <GoogleLogin
-      onSuccess={responseGoogle}
-      onError={() => console.log("Google Login Failed")}
-    />
+    <div style={{ padding: "2rem" }}>
+      <h2>Login with Google</h2>
+      <GoogleLogin
+        onSuccess={responseGoogle}
+        onError={() => console.log("Login Failed")}
+      />
+    </div>
   );
 };
 

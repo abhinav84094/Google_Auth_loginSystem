@@ -6,6 +6,8 @@ mongoose
     .connect(DB)
     .then(() => {
         console.log('DB connection established');
+        
+
     })
     .catch((err) => {
         console.log('DB CONNECTION FAILED');

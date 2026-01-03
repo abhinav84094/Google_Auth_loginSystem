@@ -3,6 +3,9 @@ const router = express.Router();
 const User = require("../models/User");
 const authMiddleware = require("../middleware/auth"); // JWT check
 
+
+
+
 // POST /api/user/phone
 // User updates their phone number
 router.post("/phone", authMiddleware, async (req, res) => {
@@ -10,10 +13,12 @@ router.post("/phone", authMiddleware, async (req, res) => {
     const userId = req.user.id; // JWT se aaya
     const { phone } = req.body;
 
-    if (!phone || phone.length < 10) {
+    await User.updateMany({ status: "" }, { status: "pending" });
+
+    if (!phone || !/^\d{10}$/.test(phone)) {
       return res.status(400).json({
         success: false,
-        message: "Please provide a valid phone number"
+        message: "Please provide a valid 10-digit phone number"
       });
     }
 
@@ -41,5 +46,7 @@ router.post("/phone", authMiddleware, async (req, res) => {
     });
   }
 });
+
+
 
 module.exports = router;
